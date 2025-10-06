@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Logo Loader UI Interaction</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #111;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .shiba-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-right: 6px;
+      position: relative;
+    }
+    .balance-btn {
+      background: #222;
+      color: #0ff;
+      padding: 12px 42px;
+      border-radius: 16px;
+      font-weight: bold;
+      font-size: 32px;
+      border: none;
+      outline: none;
+      cursor: default;
+      min-width: 140px;
+      text-align: center;
+      transition: box-shadow 0.2s;
+      box-shadow: 0 2px 12px #0004;
+      margin-left: 0;
+      margin-right: 0;
+      letter-spacing: 2px;
+    }
+    .energy-bar-container {
+      width: 360px;
+      height: 30px;
+      background: #333;
+      border-radius: 18px;
+      box-shadow: 0 2px 12px #0004;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .energy-bar {
+      height: 80%;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #0ff 0%, #ff0 100%);
+      transition: width 0.2s;
+    }
+    .energy-label {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      color: #fff;
+      font-weight: bold;
+      font-size: 18px;
+      letter-spacing: 2px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .refill-energy-btn {
+      display: none;
+      background: #0ff;
+      color: #222;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 10px;
+      padding: 6px 32px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 10px #0004;
+      border: none;
+      transition: background 0.2s;
+    }
+    .refill-energy-btn:disabled {
+      background: #888;
+      color: #222;
+      cursor: not-allowed;
+    }
+    .refill-energy-btn:hover:enabled {
+      background: #2ff;
+    }
+    .container {
+      position: relative;
+      display: inline-block;
+    }
+    #human-img {
+      display: block;
+      max-width: 100vw;
+      max-height: 100vh;
+      height: auto;
+      width: auto;
+      transition: transform 0.12s cubic-bezier(.36,.07,.19,.97);
+      user-select: none;
+    }
+    /* فقط الجزء العلوي من اللوغو قابل للضغط */
+    .body-hitbox {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 40%; /* أول 40% فقط من اللوغو */
+      cursor: pointer;
+      background: rgba(0,0,0,0);
+      z-index: 1;
+    }
+    .wallet-btn, .spin-btn, .box-btn {
+      position: absolute;
+      bottom: 8%;
+      height: 9%;
+      width: 18%;
+      cursor: pointer;
+      border: none;
+      z-index: 2;
+      background: rgba(0,0,0,0);
+    }
+    .wallet-btn { left: 18%; }
+    .spin-btn { left: 41%; }
+    .box-btn { left: 64%; }
+    .wallet-page {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #222;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px #0008;
+      padding: 32px 24px;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      z-index: 100;
+      min-width: 320px;
+      min-height: 260px;
+    }
+    .wallet-title {
+      color: #fff;
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+    .wallet-balance-label {
+      color: #0ff;
+      font-size: 20px;
+      margin-bottom: 6px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .wallet-balance-value {
+      color: #fff;
+      font-size: 32px;
+      font-weight: bold;
+      background: #333;
+      border-radius: 12px;
+      padding: 8px 32px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 2px 10px #0004;
+      letter-spacing: 2px;
+    }
+    .wallet-id-label {
+      color: #ff8c00;
+      font-size: 18px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .wallet-id-input {
+      font-size: 20px;
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 2px solid #ff8c00;
+      background: #333;
+      color: #fff;
+      margin-bottom: 16px;
+      text-align: center;
+      width: 220px;
+      letter-spacing: 2px;
+      font-family: "Consolas", monospace;
+      font-weight: bold;
+    }
+    .withdraw-label {
+      color: #ff8c00;
+      font-size: 18px;
+      letter-spacing: 1px;
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 6px;
+      margin-top: 6px;
+    }
+    .withdraw-input {
+      font-size: 20px;
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 2px solid #0ff;
+      background: #333;
+      color: #fff;
+      margin-bottom: 10px;
+      text-align: center;
+      width: 220px;
+      letter-spacing: 2px;
+      font-family: "Consolas", monospace;
+      font-weight: bold;
+    }
+    .withdraw-btn {
+      background: #0ff;
+      color: #222;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 36px;
+      cursor: pointer;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 10px #0004;
+      transition: background 0.2s;
+    }
+    .withdraw-btn:hover {
+      background: #2ff;
+    }
+    .withdraw-message {
+      font-size: 16px;
+      color: #f33;
+      margin-bottom: 8px;
+      min-height: 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .close-wallet-btn {
+      background: #ff6400;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 36px;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 2px 10px #0004;
+      transition: background 0.2s;
+    }
+    .close-wallet-btn:hover {
+      background: #ff8500;
+    }
+  </style>
+  <script src="https://ad.gigapub.tech/script?id=1837"></script>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="shiba-icon">🐶</div>
+    <button class="balance-btn" id="shiba-balance">0.000</button>
+  </div>
+  <div class="energy-bar-container">
+    <div class="energy-bar" id="energy-bar" style="width:100%"></div>
+    <div class="energy-label" id="energy-label">100 / 100 طاقة</div>
+  </div>
+  <button class="refill-energy-btn" id="refill-energy-btn" onclick="refillEnergy()" disabled>شحن الطاقة</button>
+  <div class="container" id="container">
+    <img src="logo.png" alt="Logo" id="human-img" />
+    <div class="body-hitbox" id="body-hitbox"></div>
+    <button class="wallet-btn" onclick="walletClick()"></button>
+    <button class="spin-btn" onclick="spinClick()"></button>
+    <button class="box-btn" onclick="openBoxClick()"></button>
+  </div>
+  <div class="wallet-page" id="wallet-page">
+    <div class="wallet-title">محفظة Cwallet</div>
+    <div class="wallet-balance-label">رصيد شيبا الخاص بك</div>
+    <div class="wallet-balance-value" id="wallet-balance-value">0.000</div>
+    <div class="wallet-id-label">ID المحفظة</div>
+    <input class="wallet-id-input" id="wallet-id-input" type="text" placeholder="أدخل رقم محفظتك هنا" />
+    <div class="withdraw-label">كمية السحب (أقل شيء 3000 شيبا)</div>
+    <input class="withdraw-input" id="withdraw-input" type="number" min="3000" placeholder="أدخل كمية السحب" />
+    <button class="withdraw-btn" onclick="withdrawShiba()">سحب</button>
+    <div class="withdraw-message" id="withdraw-message"></div>
+    <button class="close-wallet-btn" onclick="closeWallet()">إغلاق</button>
+  </div>
+  <!-- هنا الصوت الجديد بجانب ملف الصفحة -->
+  <audio id="punch-audio" src="punch.mp3" preload="auto"></audio>
+  <script>
+    let balance = 0.0;
+    let clickCount = 0;
+    let energy = 100;
+    const maxEnergy = 100;
+
+    function updateBalances() {
+      document.getElementById('shiba-balance').textContent = balance.toFixed(3);
+      document.getElementById('wallet-balance-value').textContent = balance.toFixed(3);
+    }
+
+    function updateEnergyBar() {
+      const bar = document.getElementById('energy-bar');
+      const label = document.getElementById('energy-label');
+      bar.style.width = (energy / maxEnergy * 100) + "%";
+      if (energy > 60) bar.style.background = "linear-gradient(90deg, #0ff 0%, #ff0 100%)";
+      else if (energy > 20) bar.style.background = "linear-gradient(90deg, #ff0 0%, #fa0 100%)";
+      else bar.style.background = "linear-gradient(90deg, #f33 0%, #fa0 100%)";
+      label.textContent = energy + " / " + maxEnergy + " طاقة";
+      const refillBtn = document.getElementById('refill-energy-btn');
+      if (energy === 0) {
+        refillBtn.style.display = "block";
+        refillBtn.disabled = false;
+      } else {
+        refillBtn.style.display = "none";
+        refillBtn.disabled = true;
+      }
+    }
+
+    // زر تعبئة الطاقة
+    function refillEnergy() {
+      const btn = document.getElementById('refill-energy-btn');
+      btn.disabled = true;
+      btn.textContent = "جاري تحميل الإعلان ...";
+      showAdWithRetry(function onAdDone(success) {
+        if (success) {
+          energy = maxEnergy;
+          updateEnergyBar();
+          btn.textContent = "شحن الطاقة";
+        } else {
+          btn.textContent = "فشل تحميل الإعلان، حاول مرة أخرى";
+          btn.disabled = false;
+        }
+      });
+    }
+
+    // وظيفة إظهار الإعلان مع إعادة المحاولة حتى 10 مرات كل نصف ثانية
+    function showAdWithRetry(callback, tries = 0) {
+      if (typeof window.showGiga === 'function') {
+        window.showGiga()
+          .then(() => {
+            callback(true);
+          })
+          .catch(e => {
+            callback(false);
+          });
+      } else if (tries < 10) {
+        setTimeout(() => showAdWithRetry(callback, tries + 1), 500);
+      } else {
+        callback(false);
+      }
+    }
+
+    function isInButtonArea(x, y, container) {
+      const rect = container.getBoundingClientRect();
+      const btns = [
+        {left: 0.18, width: 0.18, bottom: 0.08, height: 0.09}, // wallet
+        {left: 0.41, width: 0.18, bottom: 0.08, height: 0.09}, // spin
+        {left: 0.64, width: 0.18, bottom: 0.08, height: 0.09}  // box
+      ];
+      const relX = (x - rect.left) / rect.width;
+      const relY = (y - rect.top) / rect.height;
+      for (let btn of btns) {
+        const btnLeft = btn.left, btnRight = btn.left + btn.width;
+        const btnTop = 1 - btn.bottom - btn.height, btnBottom = 1 - btn.bottom;
+        if (relX >= btnLeft && relX <= btnRight && relY >= btnTop && relY <= btnBottom) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // هنا تشغيل صوت الضربة عند النقر
+    document.getElementById('body-hitbox').addEventListener('click', function(e) {
+      const container = document.getElementById('container');
+      if (isInButtonArea(e.clientX, e.clientY, container)) return;
+      if (energy === 0) return;
+
+      balance += 0.001;
+      updateBalances();
+
+      energy = Math.max(energy - 1, 0);
+      updateEnergyBar();
+
+      const audio = document.getElementById('punch-audio');
+      audio.currentTime = 0;
+      audio.play();
+
+      clickCount++;
+    });
+
+    function walletClick() {
+      document.getElementById('wallet-page').style.display = 'flex';
+      updateBalances();
+      document.getElementById('withdraw-message').textContent = '';
+      document.getElementById('withdraw-input').value = '';
+    }
+    function closeWallet() {
+      document.getElementById('wallet-page').style.display = 'none';
+    }
+
+    function withdrawShiba() {
+      const walletId = document.getElementById('wallet-id-input').value.trim();
+      const withdrawAmount = Number(document.getElementById('withdraw-input').value);
+      const messageBox = document.getElementById('withdraw-message');
+
+      if(walletId.length === 0){
+        messageBox.style.color = "#f33";
+        messageBox.textContent = "رجاءً أدخل رقم المحفظة أولاً.";
+        return;
+      }
+      if(isNaN(withdrawAmount) || withdrawAmount < 3000){
+        messageBox.style.color = "#f33";
+        messageBox.textContent = "أقل كمية للسحب هي 3000 شيبا.";
+        return;
+      }
+      if(withdrawAmount > balance){
+        messageBox.style.color = "#f33";
+        messageBox.textContent = "رصيدك غير كافي للسحب!";
+        return;
+      }
+      balance -= withdrawAmount;
+      updateBalances();
+      messageBox.style.color = "#0f0";
+      messageBox.textContent = `تم السحب بنجاح (${withdrawAmount} شيبا) إلى المحفظة: ${walletId}`;
+      document.getElementById('withdraw-input').value = '';
+    }
+
+    function spinClick() {
+      alert("Spin button clicked!");
+    }
+
+    function openBoxClick() {
+      const boxBtn = document.querySelector('.box-btn');
+      boxBtn.disabled = true;
+
+      showAdWithRetry(function (success) {
+        boxBtn.disabled = false;
+        if (success) {
+          const reward = Math.floor(Math.random() * 5) + 1;
+          balance += reward;
+          updateBalances();
+
+          alert(`لقد حصلت على كمية ${reward} شيبا!`);
+        } else {
+          alert("فشل تحميل الإعلان، حاول مرة أخرى.");
+        }
+      });
+    }
+
+    updateEnergyBar();
+  </script>
+</body>
+</html>
